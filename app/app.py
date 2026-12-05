@@ -26,6 +26,7 @@ def init_db():
     for _ in range(15):                        # wait for the DB to be ready
         try:
             with get_conn() as conn, conn.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(1234)")   # only one worker sets up at a time
                 cur.execute("CREATE TABLE IF NOT EXISTS breached (hash TEXT PRIMARY KEY)")
                 cur.execute("CREATE TABLE IF NOT EXISTS stats (result TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0)")
                 for p in WEAK:
@@ -33,7 +34,7 @@ def init_db():
                 for r in ("found", "not_found"):
                     cur.execute("INSERT INTO stats VALUES (%s, 0) ON CONFLICT DO NOTHING", (r,))
             return
-        except psycopg2.OperationalError:
+        except psycopg2.Error:                 # connection errors and setup races: wait and retry
             time.sleep(2)
     raise RuntimeError("Database not reachable")
 
