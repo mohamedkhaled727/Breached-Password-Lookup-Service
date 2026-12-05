@@ -1,6 +1,8 @@
 import os, time, hashlib
 import psycopg2
 from flask import Flask, request, jsonify, render_template_string
+from flask import redirect, url_for
+
 
 app = Flask(__name__)
 
@@ -114,14 +116,18 @@ PAGE = """
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    result = None
-    with get_conn() as conn, conn.cursor() as cur:
-        if request.method == "POST":
-            h = sha(request.form.get("password", ""))   # password is never stored or logged
+    if request.method == "POST":
+        h = sha(request.form.get("password", ""))   # password is never stored or logged
+        with get_conn() as conn, conn.cursor() as cur:
             cur.execute("SELECT 1 FROM breached WHERE hash = %s", (h,))
-            result = cur.fetchone() is not None
+            hit = cur.fetchone() is not None
             cur.execute("UPDATE stats SET count = count + 1 WHERE result = %s",
-                        ("found" if result else "not_found",))
+                        ("found" if hit else "not_found",))
+        return redirect(url_for("index", r="found" if hit else "not_found"))
+
+    r = request.args.get("r")
+    result = True if r == "found" else False if r == "not_found" else None
+    with get_conn() as conn, conn.cursor() as cur:
         cur.execute("SELECT result, count FROM stats")
         s = dict(cur.fetchall())
     return render_template_string(PAGE, result=result,
