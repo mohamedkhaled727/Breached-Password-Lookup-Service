@@ -236,7 +236,7 @@ Raw numbers are in [`measurements/`](measurements/).
 | Disk used | DB 223 MB | image 177 MB, volume 676.7 MB | not measured | TBD |
 | Idle memory | app 59 MB, DB 99 MB | app 49 MiB, DB 74 MiB | app 56 to 57 Mi, DB 269 Mi | TBD |
 | App stopped or crashed | stop stays down; crash restarted | `kill` stays down; crash restarted with policy | replaced automatically | TBD |
-| Run four copies | not tested | not tested | one command | TBD |
+| Run four copies | not tested | not tested | 4 replicas | TBD |
 
 Full details and method notes are in [`measurements/results.md`](measurements/results.md). Start-up figures are single runs, with the restart inside the timer. The VM and container numbers were taken inside the Kali VM, and the Kubernetes numbers on the Windows laptop, so they are not directly comparable.
 
