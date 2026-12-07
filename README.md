@@ -12,11 +12,11 @@ A small web service that tells a user whether a password appears in a list of kn
 |---|---|
 | Mohamed Khaled | Team lead + Stage 4 (hybrid) |
 | Youssef Medhat | Application developer |
-| Yahia galal | VM engineer |
+| Yahia galal and Omar Yasser | VM engineer |
 | Shehab el din yousry | Container engineer |
-| Adham Tarek | Kubernetes engineer |
+| Adham Tarek  | Kubernetes engineer |
 | Abdelrahman Tarek | Measurement lead |
-| Omar Yasser | Documentation and demo lead |
+
 
 ## Architecture
 
