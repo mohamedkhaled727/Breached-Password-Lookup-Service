@@ -2,7 +2,6 @@
 
 The app runs on **Kubernetes** (minikube on the Windows laptop). The database stays on the **Kali VM** from Stage 1. The app reaches the database over the VMware network, using the VM's IP address.
 
-Replace `<your-password>` with the VM database password. Never commit it.
 
 ## Architecture
 
@@ -59,7 +58,7 @@ Type the VM database password when asked. Expected: `999997`. The test Pod delet
 ### 3. Create the Secret and deploy
 
 ```powershell
-kubectl create secret generic breach-vm-secret --from-literal=DB_PASSWORD=<your-password>
+kubectl create secret generic breach-vm-secret --from-literal=DB_PASSWORD=abc12345
 kubectl apply -f k8s/hybrid/app.yaml
 kubectl get pods -l app=breach-app-hybrid -w      # wait for 2 × 1/1 Running, then Ctrl+C
 ```
