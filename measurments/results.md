@@ -19,7 +19,7 @@ The Kubernetes and hybrid app numbers come from a different machine than the VM 
 | Disk used | DB 223 MB, data dir 633 MB | image 177 MB, volume 676.7 MB | DB 223 MB, data dir 614 MB | no new disk: reuses the app image (177 MB) and the VM's DB (223 MB) |
 | Idle memory | app 59 MB, DB 99 MB | app 49 MiB, DB 74 MiB | app 56 to 57 Mi, DB 269 Mi | app 56 Mi per Pod (2 Pods), DB on VM 126 MB |
 | App stopped or crashed | stop stays down (502); crash restarted by systemd | `docker kill` stays down; crash restarted if a policy is set | Pod replaced automatically | Pod replaced automatically; data unchanged because it lives on the VM |
-| Run four copies | not tested | not tested | one command (`kubectl scale`) | one command (`kubectl scale`), 4 Pods ready in 18 s or less |
+| Run four copies | not run: four clones would each copy the whole VM disk, too much storage for one laptop | 4 × `docker run`, each with its own name and port (steps described, not run) | one command (`kubectl scale`) | one command (`kubectl scale`), 4 Pods ready in 18 s or less |
 
 ## Notes on method
 
