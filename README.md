@@ -185,9 +185,9 @@ Note: the VM uses PostgreSQL 18, the container uses `postgres:17`.
 
 ## Stage 3: Kubernetes (minikube)
 
-**Environment:** minikube with the Docker driver on a Windows laptop. YAML files are in [`k8s/`](k8s/):
+**Environment:** minikube with the Docker driver on a Windows laptop. Also YAML files are in [`k8s/`](k8s/):
 
-- `k8s/postgres.yaml`: a PersistentVolumeClaim, a single-replica database Deployment and a ClusterIP Service named `breach-db`.
+- `k8s/postgres.yaml`: a PersistentVolumeClaim, a single replica database Deployment and a ClusterIP Service named `breach-db`.
 - `k8s/app.yaml`: the app Deployment with **2 replicas** and a NodePort Service named `breach-app`, with a readiness probe on `/stats`.
 
 The database password is stored in a Kubernetes Secret created from the command line, so it never enters the repository.
@@ -244,7 +244,7 @@ Full details and method notes are in [`measurements/results.md`](measurements/re
 - **Start-up race between workers.** With several Gunicorn workers starting on an empty database, two `CREATE TABLE` statements collided. Fixed with a PostgreSQL advisory lock in `init_db()`.
 - **Form resubmission.** Refreshing after a check re-ran it and inflated the counters. Fixed with a Post/Redirect/Get pattern.
 - **VMware NAT service disabled.** The VM had no network until the VMware NAT Service was repaired.
-
+ش
 ## Security and data rules
 
 - Only openly published data is used. No real personal records.
