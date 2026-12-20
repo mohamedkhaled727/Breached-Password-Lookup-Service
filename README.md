@@ -64,7 +64,7 @@ The `breached` table is filled from the **RockYou** wordlist, an openly publishe
 Load the data with:
 
 ```bash
-export DB_PASSWORD='<your-password>'
+export DB_PASSWORD='abc12345'
 python app/load_passwords.py /usr/share/wordlists/rockyou.txt.gz 1000000
 ```
 
@@ -104,7 +104,7 @@ After=network.target postgresql.service
 [Service]
 User=<vm-user>
 WorkingDirectory=/home/<vm-user>/projectt/app
-Environment=DB_PASSWORD=<your-password>
+Environment=DB_PASSWORD=abc12345
 ExecStart=/home/<vm-user>/projectt/app/venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 app:app
 Restart=always
 
@@ -174,7 +174,7 @@ Open `http://<vm-ip>:8081`.
 curl http://127.0.0.1:8081/stats        # note the counts
 docker rm -f breach-db
 docker run -d --name breach-db --network breach-net \
-  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=<your-password> -e POSTGRES_DB=breachdb \
+  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=abc12345 -e POSTGRES_DB=breachdb \
   -v breach-data:/var/lib/postgresql/data postgres:17
 sleep 8
 docker restart breach-app
