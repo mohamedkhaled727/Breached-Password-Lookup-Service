@@ -2,7 +2,7 @@
 
 The app and the database run as two containers on one Docker network. The database files live in a named volume, so they survive deleting the container.
 
-Replace `<your-password>` with your password. Never commit it.
+Replace `abc12345` with your password. Never commit it.
 
 ## Files
 
@@ -27,13 +27,13 @@ docker network create breach-net
 docker volume create breach-data
 
 docker run -d --name breach-db --network breach-net \
-  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=<your-password> -e POSTGRES_DB=breachdb \
+  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=abc12345 -e POSTGRES_DB=breachdb \
   -v breach-data:/var/lib/postgresql/data postgres:17
 
 sleep 5
 
 docker run -d --name breach-app --network breach-net \
-  -e DB_HOST=breach-db -e DB_PASSWORD=<your-password> -p 8081:8000 breach-app
+  -e DB_HOST=breach-db -e DB_PASSWORD=abc12345 -p 8081:8000 breach-app
 ```
 
 The app reaches the database by the container name `breach-db`, because containers on the same user-defined network resolve each other by name. The database uses `postgres:17` (the VM uses PostgreSQL 18).
@@ -61,7 +61,7 @@ docker rm -f breach-db
 docker volume ls
 
 docker run -d --name breach-db --network breach-net \
-  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=<your-password> -e POSTGRES_DB=breachdb \
+  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=abc12345 -e POSTGRES_DB=breachdb \
   -v breach-data:/var/lib/postgresql/data postgres:17
 sleep 8
 docker restart breach-app
