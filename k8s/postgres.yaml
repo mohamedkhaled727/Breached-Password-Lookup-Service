@@ -1,19 +1,15 @@
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: breach-db-pvc
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 2Gi
----
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: breach-db
+  labels:
+    app: breach-db
 spec:
+  serviceName: breach-db
   replicas: 1
+  revisionHistoryLimit: 5
+  updateStrategy:
+    type: RollingUpdate
   selector:
     matchLabels:
       app: breach-db
@@ -22,9 +18,18 @@ spec:
       labels:
         app: breach-db
     spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        fsGroup: 999
       containers:
         - name: postgres
           image: postgres:17
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
           env:
             - name: POSTGRES_USER
               value: appuser
@@ -35,25 +40,74 @@ spec:
                 secretKeyRef:
                   name: breach-secret
                   key: DB_PASSWORD
+                  optional: false
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
-          ports:
-            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
-      volumes:
-        - name: data
-          persistentVolumeClaim:
-            claimName: breach-db-pvc
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            failureThreshold: 20
+            periodSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app: breach-db
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 2Gi
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: breach-db
+  labels:
+    app: breach-db
 spec:
+  clusterIP: None
   selector:
     app: breach-db
   ports:
-    - port: 5432
-      targetPort: 5432
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
