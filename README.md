@@ -81,7 +81,7 @@ sudo apt install -y nginx postgresql python3-venv python3-pip git libpq-dev
 sudo systemctl enable --now postgresql nginx
 
 # 2. Database (run one at a time)
-sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD '<your-password>';"
+sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD 'abc12345';"
 sudo -u postgres psql -c "CREATE DATABASE breachdb OWNER appuser;"
 
 # 3. App
@@ -198,7 +198,7 @@ minikube start --driver=docker --memory=3072 --cpus=2
 minikube image build -t breach-app -f docker/Dockerfile .
 
 # Secret and database
-kubectl create secret generic breach-secret --from-literal=DB_PASSWORD=<your-password>
+kubectl create secret generic breach-secret --from-literal=DB_PASSWORD=abc12345
 kubectl apply -f k8s/postgres.yaml
 
 # App (2 replicas)
