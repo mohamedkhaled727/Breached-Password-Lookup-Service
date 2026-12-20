@@ -152,12 +152,12 @@ docker volume create breach-data
 
 # Database container
 docker run -d --name breach-db --network breach-net \
-  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=<your-password> -e POSTGRES_DB=breachdb \
+  -e POSTGRES_USER=appuser -e POSTGRES_PASSWORD=abc12345 -e POSTGRES_DB=breachdb \
   -v breach-data:/var/lib/postgresql/data postgres:17
 
 # App container (finds the database by its container name)
 docker run -d --name breach-app --network breach-net \
-  -e DB_HOST=breach-db -e DB_PASSWORD=<your-password> -p 8081:8000 breach-app
+  -e DB_HOST=breach-db -e DB_PASSWORD=abc12345 -p 8081:8000 breach-app
 
 # Load the same 1,000,000 passwords
 gunzip -c /usr/share/wordlists/rockyou.txt.gz | head -n 1000000 > /tmp/rock1m.txt
