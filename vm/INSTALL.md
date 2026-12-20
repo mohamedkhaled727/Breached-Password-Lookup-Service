@@ -4,7 +4,7 @@ Steps to repeat the VM deployment from scratch.
 
 **Environment:** Kali Linux guest on VMware Workstation (NAT network), PostgreSQL 18, Nginx, Gunicorn, Python 3 venv.
 
-Replace `<your-password>` with a password of your choice (letters and digits only). Never commit it.
+Replace `abc12345` with a password of your choice (letters and digits only). Never commit it.
 
 ## 1. Create the VM
 
@@ -38,7 +38,7 @@ Version 18 must be `online` on port 5432. An empty old 17 cluster can be removed
 Run these one at a time:
 
 ```bash
-sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD '<your-password>';"
+sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD 'abc12345';"
 sudo -u postgres psql -c "CREATE DATABASE breachdb OWNER appuser;"
 sudo -u postgres psql -d breachdb -c "GRANT ALL ON SCHEMA public TO appuser;"
 ```
@@ -46,7 +46,7 @@ sudo -u postgres psql -d breachdb -c "GRANT ALL ON SCHEMA public TO appuser;"
 Test the login:
 
 ```bash
-PGPASSWORD='<your-password>' psql -h localhost -U appuser -d breachdb -c "select 1;"
+PGPASSWORD='abc12345' psql -h localhost -U appuser -d breachdb -c "select 1;"
 ```
 
 ## 4. Get the code
@@ -73,7 +73,7 @@ cd ~/projectt/app
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-export DB_PASSWORD='<your-password>'
+export DB_PASSWORD='abc12345'
 gunicorn -w 2 -b 127.0.0.1:8000 app:app
 ```
 
@@ -92,7 +92,7 @@ The RockYou wordlist ships with Kali. The first 1,000,000 lines are loaded as SH
 ```bash
 cd ~/projectt/app
 source venv/bin/activate
-export DB_PASSWORD='<your-password>'
+export DB_PASSWORD='abc12345'
 python load_passwords.py /usr/share/wordlists/rockyou.txt.gz 1000000
 ```
 
@@ -118,7 +118,7 @@ After=network.target postgresql.service
 [Service]
 User=kali
 WorkingDirectory=/home/kali/projectt/app
-Environment=DB_PASSWORD=<your-password>
+Environment=DB_PASSWORD=abc12345
 ExecStart=/home/kali/projectt/app/venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 app:app
 Restart=always
 
